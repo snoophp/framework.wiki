@@ -1,6 +1,6 @@
 - [Home](https://github.com/snoophp/framework/wiki)
   - [Installation]()
-  - [HTTP routing]()
+  - [HTTP routing](https://github.com/snoophp/framework/wiki/HTTP-routing)
   - [Model & Database]()
   - [The Curl class]()
   - [Working with views]()
