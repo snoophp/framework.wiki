@@ -8,4 +8,4 @@ When a visitor makes a request on the website the request is passed to a router 
 - If a request is matched, the response is parsed
 - Otherwise in no router is able to handle the request the error script (if defined) of the matching router is executed or a generic 404 error is sent to the client
 
-[Basic routing >]()
+[Basic routing >](https://github.com/snoophp/framework/wiki/Basic-routing)
