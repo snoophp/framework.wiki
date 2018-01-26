@@ -1,8 +1,8 @@
 # <img src="https://image.ibb.co/mHMgrm/snoophp.png" height="32"/> SnooPHP framework
 
 1. [Installation]()
-2. [HTTP routing]()
-    - [Basic routing]()
+2. [HTTP routing](https://github.com/snoophp/framework/wiki/HTTP-routing)
+    - [Basic routing](https://github.com/snoophp/framework/wiki/Basic-routing)
     - [The Request class]()
     - [The Response class]()
 3. [Model & Database]()
