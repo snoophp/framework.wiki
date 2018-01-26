@@ -1,8 +1,8 @@
 ## Routing
 
-When a visitor make a request on your website the request is passed to a router that possibly handles the request and sends back a response to the client. This process consists of this steps:
+When a visitor makes a request on the website the request is passed to a router that possibly handles the request and sends back a response to the client. This process consists of these steps:
 
-- incoming requests is forwarded to `public/index.php`
+- incoming request is forwarded to `public/index.php`
 - the `bootstrap.php` script is loaded and routers defined in `config/*` files are registered
 - each router tries to handle the request. A request is matched if a route with the correct method is defined.
 - If a request is matched, the response is parsed
