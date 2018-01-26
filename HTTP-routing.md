@@ -1,6 +1,6 @@
 ## Routing
 
-When a visitor makes a request on the website the request is passed to a router that possibly handles the request and sends back a response to the client. This process consists of these steps:
+When a visitor makes a request on the website the request is passed to a router that possibly handles the request and sends back a response to the client. This process consists of these steps (using SnooPHP project):
 
 - incoming request is forwarded to `public/index.php`
 - the `bootstrap.php` script is loaded and routers defined in `config/*` files are registered
