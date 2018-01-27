@@ -8,7 +8,7 @@ $router = new \SnooPHP\Http\Router();
 
 A base can be defined for a router. For example `$router = new Router("/admin");` has a base `/admin` and all routes created on this router will inherit the base (e.g. route `/dashboard` becomes `/admin/dashboard`)
 
-Routers must be registered (SnooPHP project) using `register_router` function:
+Routers must be registered using `register_router` function:
 
 ```
 register_router($router);
@@ -27,5 +27,6 @@ $router->put("/", function() {});
 $router->delete("/", function() {});
 ```
 
-The second parameter is a function that is executed if the route match an incoming request.
-...
+The second parameter is a function that is executed if the route is matched with an incoming request. The router expects a `Response` object or `false` as the return value of the function. If `false` is returned the other routes have a chance at matching with the request, otherwise the response is parsed.
+
+[The Request class >](https://github.com/snoophp/framework/wiki/The-Request-class)
