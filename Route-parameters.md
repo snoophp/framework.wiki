@@ -1,3 +1,7 @@
+[Index](https://github.com/snoophp/framework/wiki) >
+[HTTP routing](https://github.com/snoophp/framework/wiki/HTTP-routing) >
+Route parameters
+
 ## Using route parameters
 
 Route parameters allows you to define parts of the request route as parameters:
@@ -20,4 +24,4 @@ $router->get("user/{user_id}/post/{post_id}", function($request, $args) { /* Ava
 
 > Note that integers and decimal values are automatically cast to `int` and `float`
 
-[Model & Database >]()
+[Model & Database >](https://github.com/snoophp/framework/wiki/Model-&-Database)
