@@ -1,3 +1,7 @@
+[Index](https://github.com/snoophp/framework/wiki) >
+[HTTP routing](https://github.com/snoophp/framework/wiki/HTTP-routing) >
+Basic routing
+
 ## Creating and registering a router
 
 To create a basic router create a new instance of the `Router` class:
