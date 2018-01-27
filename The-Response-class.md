@@ -1,3 +1,7 @@
+[Index](https://github.com/snoophp/framework/wiki) >
+[HTTP routing](https://github.com/snoophp/framework/wiki/HTTP-routing) >
+The Response class
+
 ## Basic response
 
 The response class is used to send back data to the client. A basic response consists of an HTML content, with no additional headers and a 200 response code:
