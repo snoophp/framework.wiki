@@ -1,3 +1,7 @@
+[Index](https://github.com/snoophp/framework/wiki) >
+[HTTP routing](https://github.com/snoophp/framework/wiki/HTTP-routing) >
+The Request class
+
 ## Inside route function
 
 The router injects the current request in the route function when it gets called:
