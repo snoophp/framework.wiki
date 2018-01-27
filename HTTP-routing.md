@@ -16,3 +16,5 @@ When a visitor makes a request on the website the request is passed to a router 
 [The Request class >](https://github.com/snoophp/framework/wiki/The-Request-class)
 
 [The Response class >](https://github.com/snoophp/framework/wiki/The-Response-class)
+
+[Route parameters >](https://github.com/snoophp/framework/wiki/Route-parameters)
