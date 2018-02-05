@@ -13,5 +13,6 @@
 4. [The Curl class]()
 5. [Working with WebSockets (WIP)]()
 6. [Working with views]()
+    - [Using Vue]()
 7. [Using webhooks]()
 8. [Helpers]()
