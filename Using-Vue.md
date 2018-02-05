@@ -1,4 +1,4 @@
-It is possible to integrate [Vue.js](https://vuejs.org/) in the view system of SnooPHP
+It is very easy to integrate [Vue.js](https://vuejs.org/) in the view system of SnooPHP
 
 ## Setup
 
@@ -157,6 +157,6 @@ And of course add `<router-view>` to the main template:
 That's all, now you can use `<router-link>` to navigate between components, and normal anchor tags to navigate between pages.
 
 ## Happy Vue-ing!
-I think Vue is a fantastic framework to create dynamic pages, and it fits almost perfectly in a PHP environment. You should check the [awesome guide](https://vuejs.org/v2/guide/) the Vue team has created for any Vue-related stuff.
+I think Vue is a fantastic framework to create dynamic pages, and it fits quite well in a PHP environment. You should check the [awesome guide](https://vuejs.org/v2/guide/) the Vue team has created for any Vue-related stuff.
 
 > Note that I've barely started working with Vue, so I cannot guarantee that all features will work because I haven't tested them myself!
