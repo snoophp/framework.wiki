@@ -82,6 +82,14 @@ public function expand($edges)
 }
 ```
 
+Now I can create a user endpoint that accepts an `edges` parameter like this:
+
+```http
+GET /user/<id>?edges=friends(relationship)|relationship
+```
+
+The `edges` parameter is passed to the `expand()` method and the returned json will have all the informations requested
+
 ## To be done
 
 In the future the `expand()` will probably be deprecated in favor of a different approach.
