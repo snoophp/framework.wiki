@@ -12,3 +12,5 @@ The following documentation refers to MySQL only
 [The Db class >](https://github.com/snoophp/framework/wiki/The-Db-class)
 
 [The Model class >](https://github.com/snoophp/framework/wiki/The-Model-class)
+
+[The Node class >](https://github.com/snoophp/framework/wiki/The-Node-class)
