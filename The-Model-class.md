@@ -379,4 +379,4 @@ To automatically decode/encode a json column you can add the column name to the 
 protected $jsons = ["some_json_column"];
 ```
 
-[The Curl class >](https://github.com/snoophp/framework/wiki/The-Curl-class)
+[The Node class >](https://github.com/snoophp/framework/wiki/The-Node-class)
