@@ -2,29 +2,31 @@
 [Model & Database](https://github.com/snoophp/framework/wiki/Model-&-Database) >
 The Model class
 
-Most of the times you won't need to use the `Db` class. You will use instead the `Model` class, which provides a very intuitive and elegant interface for working with the database, very similar to [Laravel's Eloquent](https://laravel.com/docs/5.0/eloquent).
+Most of the times you won't need to use the `Db` class. You will use instead the `Model` class, which provides a very intuitive and elegant interface to work with the database, very similar to [Laravel's Eloquent](https://laravel.com/docs/5.0/eloquent).
 
 ## Extending the Model
 
-To use the model class we must _extend_ it with our database entities. We'll show how to create the model for an extremly simple social network application. Our model will consist of:
+To use the Model class we must **extend** it with our database entities. I'll explain how to use its methods using an extremly simplified "social network application" as example. Our model will consist of:
 
 - a `User` class
 - a `Post` class
 - a `Like` class
 
-> Note: with the word _model_ we may refer to single classes/entities as well as to the entire model of the application (much like the model in the MVC pattern)
+> Note: with the word _Model_ we may refer to single classes/entities as well as to the entire model of the application (much like the model in the MVC pattern)
 
-Each model has a unique association with a table in the database. The convention is:
+Each Model has a unique association with a table in the database. The convention is:
 
 ```php
 $table = strtolower(<class_name>)."s";
+// User -> users
+// Post -> posts
 ```
 
 So for example the `User` model is associated to the table `users`, `Post` to `posts` and `Like` to `likes`.
 
-The `Model` class also expects each entity to have an incrementing primary key, which *by default* is named `id`. Using the `Model` class without it prevents you from using some methods like `Model::save()`.
+The `Model` class also expects each entity to have an incrementing primary key, which *by default* is named `id`. Using the `Model` class without it precludes the use of some methods like `Model::save()`.
 
-> If you are designing a database from scratch I recommend you to stick with the naming conventions
+> If you are designing a database from scratch it is recommended that you stick with the naming conventions
 
 For the sake of this tutorial we'll assume to have this tables in the database:
 
@@ -45,7 +47,7 @@ class User extends Model
 {}
 ```
 
-This is sufficient to already start working with the `User` entities.
+This is sufficient to start working with `users` table.
 
 The `Post` entity requires to override the default id column name:
 
@@ -79,11 +81,9 @@ class Like extends Model
 }
 ```
 
-> If you want to try this on your machine you should create a php script for each model in `app/Model`. You should also create the database table of course
-
 ## Selecting and finding entities
 
-Let's create a route to retrieve information about a specific user:
+Let's create a route to retrieve informations about a specific user:
 
 ```php
 <?php
@@ -104,7 +104,7 @@ to retrieve a specific instance we can use `Model::find()` method.
 $user = User::find($args["id"]);
 ```
 
-By default the query is on the id column. You can specify a different column with a second parameter. For example it may be simpler to retrieve the user by username:
+By default the query is on the id column (the one defined in the Model, not the one named `id`). You can specify a different column with a second parameter. For example it may be simpler to retrieve the user by username:
 
 ```php
 $router->get("/user/{username}", function($request, $args) {
@@ -117,19 +117,6 @@ $router->get("/user/{username}", function($request, $args) {
 We can create a similar route for posts:
 
 ```php
-<?php
-// config/web.php
-
-...
-
-// Get user by id
-$router->get("/user/{id}", function($request, $args) {
-
-	// Retrieve user
-	$user = User::find($args["id"]);
-	return Response::json($user);
-});
-
 // Get post by id
 $router->get("/post/{id}", function($request, $args) {
 
@@ -139,7 +126,7 @@ $router->get("/post/{id}", function($request, $args) {
 });
 ```
 
-> Note that `find` returns one result or `null` if no matching instance is found (`false` if execution failed). If you use `find` on a non-unique column only the first result will be returned
+> Note that `find` returns one result or `null` if no matching instance is found (`false` if execution failed). If you use `find` on a non-unique column only the first result will be returned. This may be the wanted behaviour.
 
 However we are not limited to the `find` method. We can use `Model::select()` to create more complex queries. For example let's create a route to retrieve the recent posts of a user:
 
@@ -151,7 +138,9 @@ $router->get("user/{id}/recent-posts", function($request, $args) {
 });
 ```
 
-`select()` returns an array of models (empty if none found) or `false` if execution failed. Like `Db::query()` method it is possible to specify an array of parameters that will be bound to the query statement upon execution.
+`select()` returns a **Collection** of models (empty if none found) or `false` if execution failed. Like `Db::query()` method it is possible to specify an array of parameters that will be bound to the query statement upon execution.
+
+> We'll see the `Collection` class later
 
 ## Exploiting model relationships
 
@@ -161,7 +150,7 @@ In our model there are three relationships:
 - each interaction references a post
 - each interaction is made by a user
 
-Instead of using `Model::select()` we can use specific methods like `Model::has()` `Model::hasMany()` and `Model::belongsTo()` (this methods have the same names of Laravel's Eloquent methods on purpose)
+Instead of using `Model::select()` we can use specific methods like `Model::has()`, `Model::hasMany()` and `Model::belongsTo()` (this methods have the same names of Laravel's Eloquent methods on purpose)
 
 ### One to one
 
@@ -172,7 +161,9 @@ $user = User::find(1);
 $firstPost = $user->has("Model\Post");
 ```
 
-By default the join is `<t1>.id = <t2>.<t1_class_name>_id`. So for example `users.id = posts.user_id`
+By default the join is `<t1>.id = <t2>.<t1_class_name_lowercase>_id`. So for example `users.id = posts.user_id`
+
+> As with `find()` we can specify a different reference column to use instead of `<t1_class_name_lowercase>_id`
 
 ### One to one inverse
 
@@ -188,7 +179,7 @@ The same rules of one to one apply.
 
 ### One to many
 
-`Model::hasMany()` works like `has()` but returns an array of instances. The following code extracts all the posts of user with `id = 1`:
+`Model::hasMany()` works like `has()` but returns a Collection. The following code extracts all the posts of user with `id = 1`:
 
 ```php
 $posts = User::find(1)->hasMany("Model\Post");
@@ -196,9 +187,11 @@ $posts = User::find(1)->hasMany("Model\Post");
 
 The same rules of one to one apply.
 
+> `hasMany()` allows you to refine the query by appending additional conditions (in form of SQL queries) as third parameter
+
 ## Adding functionalities to the model
 
-Model classes can be decorated with custom methods. For example we can create methods to easily handle the relationships:
+Model classes can be "decorated" with custom methods. For example we can create methods to easily handle the relationships:
 
 ```php
 $user->posts(); // Return all posts of this user
@@ -207,6 +200,8 @@ $post->likes(); // Return all likes of this post
 $post->liked($user); // Return true if user has liked this post
 // And so on
 ```
+
+This is as simple as defining the method in the Model class.
 
 ### Accessing model properties
 
@@ -225,7 +220,7 @@ We can of course call our custom methods:
 User::find(1)->posts();
 ```
 
-Properties can be modified, but changes are not reflected in the database (unless explictly saved as we'll se next).
+Properties can be modified, but changes are **not** reflected in the database (unless explictly saved as we'll se next).
 
 ### Creating methods for our models
 
@@ -244,10 +239,10 @@ use Model\Like;
 	/** Return true if user liked this post */
 	public function liked(User $user)
 	{
-		return count(Like::select("where post_id = :postId and user_id = :userId", [
+		return !Like::select("where post_id = :postId and user_id = :userId", [
 			"postId" => $this->id, // This post id
 			"userId" => $user->id
-		])) > 0 ? true : false;
+		])->empty(); // Return true if a Collection is empty
 	}
 }
 ```
@@ -270,7 +265,7 @@ $user->password = "qwerty";
 $user->save();
 ```
 
-It is also possible to pass an associative array to the constructor of the model with the inital properties. To demonstrate let's create a route to register new users:
+It is also possible to pass an associative array to the constructor of the model with the inital properties. To demonstrate it let's create a route to register new users:
 
 ```php
 $router->post("/register", function($request) {
@@ -291,25 +286,6 @@ $router->post("/register", function($request) {
 ```
 
 If insertion failed for any reason, `save()` returns `false`, otherwise the model (with the incremented id) is returned.
-
-In the meantime let's create a similar route for post creation:
-
-```php
-$router->post("/post", function($request) {
-
-	$post = new Post([
-		"user_id"	=> 1, // Let's just assume that user 1 is authenticated
-		"content"	=> $request->input("content", "hello world!")
-		// We assume that created_at as a default value of current_timestamp
-	]);
-	if ($post = $post->save())
-	{
-		// Post created
-		return Response::json($post);
-	}
-	Response::abort(500);
-});
-```
 
 ### Updating an existing instance
 
@@ -377,6 +353,34 @@ To automatically decode/encode a json column you can add the column name to the 
 
 ```php
 protected $jsons = ["some_json_column"];
+```
+
+## Working with Collections
+
+Some methods like `Model::select()` and `Model::hasMany()` return a **Collection of Models**.
+
+`Collection` is a class that offers a few methods to work with arrays of models:
+
+- `Collection::__construct($models)` creates a new Collection with the specified array of Models
+- `Collection::array()` returns the array of Models
+- `Collection::size()` and `Collection::num()` return the size of the Collection (they are identical)
+- `Collection::empty()` returns `true` if the Collection is empty, `false` otherwise
+- `Collection::get($i)` returns i-th Model (if `0 <= i < size`, `null` otherwise)
+- `Collection::first()` and `Collection::last` return first and last Model respectively
+- `Collection::find($criteria)` returns the first Model that matches the criteria, which can either be a Model (each property must match) or a callable that should return true when the Model matches the criteria
+
+The following methods can be used to alter the Models or the Collection itself:
+
+- `Collection::each($iterator)` accepts a callable `$iterator` and calls it on each Model of the Collection. Models are passed by reference so that they can be modified. In the callable return `true` to skip iteration and `false` to break loop
+- `Collection::append($collection)` appends `$collection` at the end of current Collection
+
+Here's an example of `each()` applied to a Collection of `User`:
+
+```php
+$users = User::select();
+// Hide password
+$users->each(function(&$user) { unset($user->password); });
+return Response::json($users); // Respons::json() automatically calls ->array()
 ```
 
 [Creating a Graph API >](https://github.com/snoophp/framework/wiki/Creating-a-Graph-API)
