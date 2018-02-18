@@ -10,6 +10,7 @@
     - [Database setup](https://github.com/snoophp/framework/wiki/Database-setup)
     - [The Db class](https://github.com/snoophp/framework/wiki/The-Db-class)
     - [The Model class](https://github.com/snoophp/framework/wiki/The-Model-class)
+    - [Creating a Graph API](https://github.com/snoophp/framework/wiki/Creating-a-Graph-API)
 4. [The Curl class](https://github.com/snoophp/framework/wiki/The-Curl-class)
 5. [Working with WebSockets (WIP)](https://github.com/snoophp/framework/wiki/Working-with-WebSockets)
 6. [Working with views](https://github.com/snoophp/framework/wiki/Working-with-views)
