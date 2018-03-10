@@ -31,10 +31,10 @@ Automatically encode content (object, array) and appends the `Content-Type: appl
 ### Resource
 
 ```php
-return Response::resource("profile-pictures/234.png", "image/png");
+return Response::resource("profile-pictures/234.png", "image/png", true);
 ```
 
-Search for the specified resource in `assets/` and returns the content. A `Content-Type` with the specified MIME type is appended to the response header.
+Search for the specified resource in `resources/` folder and returns the content. A `Content-Type` with the specified MIME type is appended to the response header. A third parameter determine if the php code contained in the resource should be evaluated before sending the resource.
 
 ### View
 
