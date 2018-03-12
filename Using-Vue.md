@@ -41,7 +41,7 @@ Vue needs to be mounted on a html element, thus create a div with an id `app` an
 
 ## Adding components
 
-It is possible to use components like you would do in a Vue based project.
+It is possible to use components like you would do in a Vue based project in Node.js.
 
 Components should be created in `/views/components` directory as `.php` files.
 
@@ -49,7 +49,7 @@ A component is essentially composed by three parts:
 
 - a `template` block, which is basically the html of the component
 - a `script` block, in which you define the component properties
-- a `style` block, in which you define the style of the component
+- one or more `style` blocks, in which you define the style of the component
 
 ```html
 <!-- template block -->
@@ -75,7 +75,7 @@ A component is essentially composed by three parts:
 </style>
 ```
 
-The above script is almost identical to a `.Vue` component if not for the missing `export` directive and the `:template` placeholder, which is needed to correctly parse the component.
+The above script is almost identical to a `.Vue` component if not for the missing `export` directive and the `:template` placeholder, which is needed to correctly parse the component template.
 
 To use a component you must first include it in the "main" view using `vueComponent($name)` global function, which is very similar to the `view($name)` function.
 
@@ -98,14 +98,6 @@ To use a component you must first include it in the "main" view using `vueCompon
 ```
 
 > Note that `vueComponent()` searches in `/views/components` folder
-
-### How this works
-
-It is actually very simple:
-
-- `vueComponent()` (which actually calls the `Utils` omonymous method) searches for the `<template>` block.
-- if the `template` block is found, `:template` placeholder is replaced with the content of the `template` block.
-- `script` and `style` blocks are simply included in the main view.
 
 ## Using the vue-router
 
@@ -155,6 +147,29 @@ And of course add `<router-view>` to the main template:
 ```
 
 That's all, now you can use `<router-link>` to navigate between components, and normal anchor tags to navigate between pages.
+
+## Styling with Less.js
+
+You can style components using Less extension:
+
+```html
+<style>
+	@primary-color: #FF5500;
+	.component {
+		p { color: @primary-color; }
+	}
+</style>
+```
+
+> You need to have less node module installed. First install node and npm and then run `npm install -g less`
+
+You can also constrain a style block inside its component scope using the `scoped` keyword:
+
+```html
+<style scoped>
+	/* Will only affect this component */
+</style>
+```
 
 ## Happy Vue-ing!
 I think Vue is a fantastic framework to create dynamic pages, and it fits quite well in a PHP environment. You should check the [awesome guide](https://vuejs.org/v2/guide/) the Vue team has created for any Vue-related stuff.
