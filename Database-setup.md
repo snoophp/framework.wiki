@@ -135,6 +135,28 @@ Other available commands are `drop` to drop all tables and `reset` to recreate f
 > php database/master.php reset # Drops and migrate
 ```
 
+### Composite keys
+
+It is possible to define composite keys (unique, primary, foreign).
+
+```php
+$comments = new Table("Model\Comment")
+$table->uint("user_id")->primaryComposite();
+$table->uint("post_id")->primaryComposite(true);
+```
+
+By setting the `$closeChain` parameter the current composite key chain is closed.
+
+Similar methods are available to define composite unique and foreign keys:
+
+| Type | method |
+| --- | --- |
+| `UNIQUE KEY` | `uniqueComposite($closeChain = false)` |
+| `PRIMARY KEY` | `primaryComposite($closeChain = false)` |
+| `FOREIGN KEY` | `referencesComposite($column, $closeChain = false, $table = "table", $onDelete = "no action", $onUpdate = "no action")` |
+
+> Note: only the parameters (`$table`, `$onDelete`, `$onUpdate`) of the closing `referencesComposite()` call are considered
+
 ## Managing existing columns
 
 After a table has been created in the database you can modify tables and rerun the migration script:
