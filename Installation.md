@@ -1,3 +1,5 @@
+[Index](https://github.com/snoophp/framework/wiki) > Installation
+
 SnooPHP is available as a project on [Packagist](https://packagist.org/packages/snoophp/snoophp)
 
 ## Installation
@@ -69,3 +71,5 @@ $dbConfig = [
 	]
 ];
 ```
+
+[HTTP routing >](https://github.com/snoophp/framework/wiki/HTTP-routing)
