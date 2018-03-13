@@ -31,4 +31,41 @@ You can of course use composer to install  any third-party library you need to d
 
 ## Project setup
 
-WIP
+The project structure:
+
+```
+app
+config
+database
+logs
+public
+test
+vendor
+views
+```
+
+- the `app` folder contains your php code
+- the `config` folder contains configuration files and http routes
+- the `database` folder contains migration script and schema definitions
+- the `logs` folder should contain apache log files and any user-generated log
+- the `public` folder contains the public content of the application and its the root directory of the apache server
+- the `test` folder contains test code
+- the `vendor` folder contains composer libraries
+- the `views` folder contains view files
+
+The `config` folder contains by default the database configuration file `database.php` and the environment configuration file `env.php`
+
+### Setting up the database
+
+By default, the master connection is disabled. To enable it, uncomment and set the right connection properties:
+
+```
+$dbConfig = [
+	"master"	=> [
+		"host"		=> "<database_ip>",
+		"schema"	=> "<schema_name>",
+		"username"	=> "<username>",
+		"password"	=> "<password>"
+	]
+];
+```
