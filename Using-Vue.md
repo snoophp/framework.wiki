@@ -171,6 +171,8 @@ You can also constrain a style block inside its component scope using the `scope
 </style>
 ```
 
+> In the future it should be possible to use other preprocessors like sass
+
 ## Happy Vue-ing!
 I think Vue is a fantastic framework to create dynamic pages, and it fits quite well in a PHP environment. You should check the [awesome guide](https://vuejs.org/v2/guide/) the Vue team has created for any Vue-related stuff.
 
