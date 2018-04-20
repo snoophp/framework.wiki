@@ -59,10 +59,10 @@ A component is essentially composed by three parts:
 
 <!-- script block -->
 <script>
-	const myComponent = {
+	Vue.component("hello-vue", {
 		:template,
 		...
-	};
+	});
 </script>
 
 <!-- style block -->
@@ -89,15 +89,22 @@ To use a component you must first include it in the "main" view using `vueCompon
 
 <script>
 	const app = new Vue({
-		...
-		components: {
-			"my-component": myComponent
-		}
 	});
 </script>
 ```
 
 > Note that `vueComponent()` searches in `/views/components` folder
+
+If the component is not already registered with Vue, than you should declare it in you instance:
+
+```javascript
+const app = new Vue({
+	...
+	components: {
+		"hello-vue": helloVue
+	}
+})
+```
 
 ## Using the vue-router
 
@@ -148,32 +155,38 @@ And of course add `<router-view>` to the main template:
 
 That's all, now you can use `<router-link>` to navigate between components, and normal anchor tags to navigate between pages.
 
-## Styling with Less.js
+## Styling components
 
-You can style components using Less extension:
+You can style components using any css preprocessor you like. Just specify it in a `lang` attribute:
 
 ```html
-<style>
-	@primary-color: #FF5500;
-	.component {
-		p { color: @primary-color; }
-	}
+<style lang="less">
+@primary-color: #FF5500;
+.component {
+	p { color: @primary-color; }
+}
+</style>
+secondary = cornflowerblue
+alpha = rgba(secondary, 0.5)
+.component-2
+	color: secondary
+	background-color: alpha
+<style lang="stylus">
+
 </style>
 ```
 
-> You need to have less node module installed. First install node and npm and then run `npm install -g less`
+> You can have multiple style blocks with different languages in a single component
 
 You can also constrain a style block inside its component scope using the `scoped` keyword:
 
 ```html
-<style scoped>
+<style lang="stylus" scoped>
 	/* Will only affect this component */
 </style>
 ```
 
-> In the future it should be possible to use other preprocessors like sass
-
 ## Happy Vue-ing!
 I think Vue is a fantastic framework to create dynamic pages, and it fits quite well in a PHP environment. You should check the [awesome guide](https://vuejs.org/v2/guide/) the Vue team has created for any Vue-related stuff.
 
-> Note that I've barely started working with Vue, so I cannot guarantee that all features will work because I haven't tested them myself!
+> Note that I'm not a Vue "pro", so I cannot guarantee that all features will work because I haven't tested them myself!
