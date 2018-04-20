@@ -191,3 +191,5 @@ I think Vue is a fantastic framework to create dynamic pages, and it fits quite 
 In the next page you'll find some tricks with Vue.
 
 > Note that I'm not a Vue "pro", so I cannot guarantee that all features will work because I haven't tested them myself!
+
+[Vue tricks >](https://github.com/snoophp/framework/wiki/Vue-tricks)
