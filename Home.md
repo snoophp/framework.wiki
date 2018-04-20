@@ -15,5 +15,6 @@
 5. [Working with WebSockets (WIP)](https://github.com/snoophp/framework/wiki/Working-with-WebSockets)
 6. [Working with views](https://github.com/snoophp/framework/wiki/Working-with-views)
     - [Using Vue](https://github.com/snoophp/framework/wiki/Using-Vue)
+    - [Vue tricks](https://github.com/snoophp/framework/wiki/Vue-tricks)
 7. [Using webhooks]()
 8. [Helpers]()
