@@ -188,5 +188,6 @@ You can also constrain a style block inside its component scope using the `scope
 
 ## Happy Vue-ing!
 I think Vue is a fantastic framework to create dynamic pages, and it fits quite well in a PHP environment. You should check the [awesome guide](https://vuejs.org/v2/guide/) the Vue team has created for any Vue-related stuff.
+In the next page you'll find some tricks with Vue.
 
 > Note that I'm not a Vue "pro", so I cannot guarantee that all features will work because I haven't tested them myself!
