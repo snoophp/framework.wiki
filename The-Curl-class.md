@@ -40,7 +40,7 @@ if ($curl->success()) $result = $curl->content(true);
 
 The `Content-Type` header of the response is saved in the instance and can be read with `contentType()`.
 
-## Request status code
+## Response status code
 
 To check if the request was successful you can use `success()`. This method returns `true` if the response code is not `4xx` or `5xx`.
 
