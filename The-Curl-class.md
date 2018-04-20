@@ -58,7 +58,7 @@ If a string is passed, the `Content-Type: application/x-www-form-urlencoded` is 
 
 ## Appending headers
 
-A third/second argument allows you to define other headers to append to the request:
+A third/second argument allows you to define other headers to be append to the request:
 
 ```php
 $curl = new Get("https://some.api.com/v/path/to/resource", ["Identity" => "Snoopy", "Authorization" => "xxx"]);
