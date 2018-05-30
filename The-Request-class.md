@@ -4,7 +4,7 @@ The Request class
 
 ## Inside route function
 
-The router injects the current request in the route function when it gets called:
+The router injects the current request in the route callback function when it gets called:
 
 ```php
 $router->post("/login", function($request) {
