@@ -23,10 +23,10 @@ A few dedicated response methods are available
 ### Json
 
 ```php
-return Response::json(["status" => "OK", "user" => $user]);
+return Response::json(["status" => "OK", "user" => $user], 200);
 ```
 
-Automatically encode content (object, array) and appends the `Content-Type: application/json` to the response header.
+Automatically encode content (object, array) and appends the `Content-Type: application/json` header to the response.
 
 ### Resource
 
@@ -34,7 +34,7 @@ Automatically encode content (object, array) and appends the `Content-Type: appl
 return Response::resource("profile-pictures/234.png", "image/png", true);
 ```
 
-Search for the specified resource in `resources/` folder and returns the content. A `Content-Type` with the specified MIME type is appended to the response header. A third parameter determine if the php code contained in the resource should be evaluated before sending the resource.
+Search for the specified resource in `resources/` folder and returns the content. A `Content-Type` with the specified MIME type is appended to the response header. A third parameter determines if the php code contained in the resource should be evaluated before sending the resource.
 
 ### View
 
@@ -42,7 +42,7 @@ Search for the specified resource in `resources/` folder and returns the content
 return Response::view("dashboard", ["user" => $user], $request);
 ```
 
-Returns corresponding view. An array of variables can be passed and is available in the view as `$args`. An optional request object is passed.
+Returns corresponding view. An array of variables can be passed and it is made available in the view as `$args`. An optional request object is passed.
 
 ## Abort routing
 
