@@ -4,7 +4,7 @@ Route parameters
 
 ## Using route parameters
 
-**Route parameters** allows you to tag parts of the request route as parameters:
+**Route parameters** allow you to tag parts of the route as parameters:
 
 ```
 $router->get("user/{username}", function($request, $args) { /* ... */ });
