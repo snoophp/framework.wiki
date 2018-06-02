@@ -22,6 +22,12 @@ $startTime = $request->input("start_time", time());
 $inputs = $request->input();
 ```
 
+Files (e.g. blobs part of a `multipart/form-data` request) can be retrieved using `Request::file($file = null)`:
+
+```php
+$image_tmp = $request->file("image")["tmp_name"];
+```
+
 Similarly, headers can be retrieved with `Request::header()` method:
 
 ```php
