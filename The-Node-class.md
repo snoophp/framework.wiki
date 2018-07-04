@@ -126,4 +126,4 @@ $user->expand($edges);
 
 ---
 
-[The Curl class >](https://github.com/snoophp/framework/wiki/The-Curl-class)
+[The Curl library >](https://github.com/snoophp/framework/wiki/The-Curl-library)
