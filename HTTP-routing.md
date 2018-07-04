@@ -1,21 +1,22 @@
 [Index](https://github.com/snoophp/framework/wiki) > HTTP routing
 
-## Routing
+---
 
-When a visitor makes a request on the website the request is passed to a router that possibly handles the request and sends back a response to the client. This process consists of these steps (using SnooPHP project):
+## The traditional approach
 
-- incoming request is forwarded to `public/index.php` (unless the requested file exists)
-- the `bootstrap.php` script is loaded and routers defined in `config/*` files are registered
-- each router tries to handle the request. A request is matched if a route with the correct method and a matching url is find.
-- if a request is matched, the response is parsed
-- if multiple routers can match a request, only the first (in order of declaration) will match the request.
-- if no router is able to handle the request the error script (if defined) of the matching router is executed or a generic 404 error is sent to the client
+In a traditional HTTP-PHP server when a client makes a request with the form `GET http[s]://domain.tld/path/to/folder` or `GET http[s]://domain.tld/path/to/file.ext` the corresponding file or (by-default) the `index.php` file contained in the corresponding folder is sent back in response to the client request.
 
+If the file is not found the server generates a `404` not found error.
 
-[Basic routing >](https://github.com/snoophp/framework/wiki/Basic-routing)
+## With HTTP routing
 
-[The Request class >](https://github.com/snoophp/framework/wiki/The-Request-class)
+With HTTP routing, we can alter the natural request/response flow by intercepting the request and executing specific code based on it. This helps to mantain a clean project and allows us to use other features like route parameters and filter-on-method.
 
-[The Response class >](https://github.com/snoophp/framework/wiki/The-Response-class)
+HTTP routing comes to the rescue only if the requested file or folder is not found. All requests that cannot be served because the requested file or folder doesn't exist are redirected to the `public/index.php` file where the request is processed by the application routers.
 
-[Route parameters >](https://github.com/snoophp/framework/wiki/Route-parameters)
+This means that we can combine the two approches: for example we can serve static files from the document root while using HTTP routing for dynamic content.
+
+---
+
+- [Basic routing >](https://github.com/snoophp/framework/wiki/Basic-routing)
+- [Route parameters >](https://github.com/snoophp/framework/wiki/Route-parameters)
