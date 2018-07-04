@@ -93,7 +93,7 @@ The migration process is divided in 4 steps:
 
 > It is possible that errors occur during the migration process. In that case a manual fix may be necessary.
 
-### The migration class
+### The Migration class
 
 Another class, the `SnooPHP\Model\Migration` class, manages migrations for all tables of the schema.
 
