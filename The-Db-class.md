@@ -1,53 +1,49 @@
-[Index](https://github.com/snoophp/framework/wiki) >
-[Model & Database](https://github.com/snoophp/framework/wiki/Model-&-Database) >
-The Db class
+[Index](https://github.com/snoophp/framework/wiki) > [Database](https://github.com/snoophp/framework/wiki/Database) > The Db Class
 
-The `Db` class provides an simple interface to interact with the PDO database connection.
+---
 
-## Query the database
+The `SnooPHP\Model\Db` class provides a very light interface with the underlying DBMS, unlike the `Model` class.
 
-You can perform a general query on the `master` database using `Db::query()` method.
+## Querying
+
+`Db::query(string $queryString, array $queryParams = [], string $dbName = "master", bool $fetchResults = true)` is a static method that allows us to easily perform queries using safe parameter binding over the specified database connection:
 
 ```php
-$result = Db::query("SELECT * FROM users WHERE name IS NOT NULL");
+$query		= $request->input("q", "");
+$results	= Db::query("select * from users where username like ?", ["%$query%"], "local");
+
+return Response::json($results[0]);
 ```
 
-It returns an array containing retrieved tuples (if SELECT) or `false` if the query failed
+By default results are fetched, using `PDOStatement::fetchAll()` with `PDO::FETCH_ASSOC` parameter.
 
-It is possible to bind parameters like you would do using `PDOStatement::bindValue()` passing to the function an array of parameters like this:
+This may throw a `PDOException` for some types of queries (e.g. `CREATE TABLE`, `DROP TABLE`). In that case, provide a fourth parameter `$fetchResults = false` and the method will only return `true` if execution was successfull.
+
+If for any reason the query fails, `false` is returned.
+
+The `query()` method uses `PDOStatement::bindValue()` to safely bind parameters to the query. You can use both available binding styles: with named placeholders or with question mark placeholders. In the first case you must provide an associative array:
 
 ```php
-$result = Db::query("SELECT id, creation_time FROM posts WHERE user_id = :userId AND publish_time > :publishTime", ["userId" => Session::id(), "publishTime" => time()]);
-
-if ($result !== false) { /* Query executed correctly */ }
+// We can bind a single parameter to two named placeholders
+$results = Db::query("select * from users where username = :query or email = :query", ["query" => $query]);
 ```
 
 ## Managing transactions
 
-`Db::beginTransaction()`, `Db::commit()` and `Db::rollback()` are simple wrappers for the omonymous PDO functions:
+The `Db` class provides methods to begin a transaction and commit or rollback over the designed database connection:
+
+- `Db::beginTransaction(string $dbName = "master")` begin transaction on the specified database connection;
+- `Db::commit(string $dbName = "master")` commit changes and end transaction;
+- `Db::rollBack(string $dbName = "master")` discard changes and end transaction.
+
+## Accessing the PDO instance
+
+You can retrieve the `PDO` object in any moment using `Db::instance(string $dbName = "master")`:
 
 ```php
-Db::beginTransaction();
-// Do stuff
-if ($request->input("force", false)) Db::commit();
-else Db::rollback();
+$query = Db::instance("local")->prepare("select * from users");
 ```
 
-## Get or set connection attribute
+---
 
-You can use `Db::attribute()` to get or set an attribute of the PDO connection.
-
-```php
-$errMode = Db::attribute(PDO::ATTR_ERRMODE);
-if ($errMode !== PDO::ERRMODE_EXCEPTION) Db::attribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-```
-
-## Get PDO instance
-
-When the database config file is loaded a PDO connection is created for each database configuration. The PDO connection can be retrieved using `Db::instance` method:
-
-```php
-$conn = Db::instance("master");
-```
-
-[The Model class >](https://github.com/snoophp/framework/wiki/The-Model-class)
+[The Model class >](https://github.com/snoophp/framework/wiki/HTTP-routing)
