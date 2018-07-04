@@ -46,4 +46,4 @@ $query = Db::instance("local")->prepare("select * from users");
 
 ---
 
-[The Model class >](https://github.com/snoophp/framework/wiki/HTTP-routing)
+[The Model class >](https://github.com/snoophp/framework/wiki/The-Model-class)
