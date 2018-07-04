@@ -1,79 +1,120 @@
 [Index](https://github.com/snoophp/framework/wiki) > Installation
 
-SnooPHP and the SnooPHP framework are available on [Packagist](https://packagist.org/packages/snoophp/snoophp)
+---
 
-![Framework version](https://camo.githubusercontent.com/03667cdd86d361708b83d9b6c9702421ea9fb165/68747470733a2f2f696d672e736869656c64732e696f2f7061636b61676973742f762f736e6f6f7068702f6672616d65776f726b2e7376673f7374796c653d666f722d7468652d6261646765)
+**SnooPHP** and **SnooPHP framework** are available on [Packagist](https://packagist.org/packages/snoophp/snoophp).
+
+![version](https://img.shields.io/packagist/v/snoophp/framework.svg?style=for-the-badge)
 
 ## Installation
 
-To create a new project, run the `create-project` *Composer* command:
+It is recommended you create a new project using the `create-project` [Composer](https://getcomposer.org/) command:
 
-```shell
-> composer create-project snoophp/snoophp <project-dir>
+```bash
+~$ composer create-project snoophp/snoophp <project-dir>
 ```
 
-> *[Composer](https://getcomposer.org/)* is an awesome package manager for PHP
+> *Composer* is a very popular package manager for PHP
 
 ### Manual installation
 
-Alternatively you can clone the project repository and run the `update` command to install dependencies:
+Alternatively you can clone the project repository using *git*:
 
-```shell
-> git clone https://github.com/snoophp/snoophp.git <project-dir>
-> cd <project-dir>
-> composer update
+```bash
+$ git clone https://github.com/snoophp/snoophp.git <project-dir>
 ```
 
-### Extending the project using composer
+However you will still need *Composer* to install required dependencies:
 
-You can use Composer to install third-party libraries, using the `require` command:
-
-```shell
-> cd <project-dir>
-> composer require snoophp/session
+```bash
+$ cd <project-dir>
+$ composer update
 ```
 
-> Check out other [SnooPHP libraries](https://packagist.org/packages/snoophp)
+### Using third-party libraries
+
+You can use *Compose* to install third-party libraries with the `require` command:
+
+```bash
+$ composer require intervention/image # A popular image manipulation library
+$ composer require sendgrid/sendgrid # Access to the SendGrid API
+```
 
 ## Project setup
 
-Your project should look like this:
+The project directory looks like this:
 
 ```
-app
-config
-database
-logs
-public
-test
-vendor
-views
+.
+├── app
+├── database
+├── config
+├── public
+├── resources
+│   └── tmp
+├── vendor
+├── views
+├── bootstrap.php
+├── composer.json
+├── composer.lock
+├── LICENSE.md
+├── README.md
+└── webhook.sh
 ```
 
-- the `app` folder contains your php code
-- the `config` folder contains configuration files and http routes
-- the `database` folder contains migration script and schema definitions
-- the `logs` folder should contain apache log files and any user-generated log
-- the `public` folder contains the public content of the application and its the root directory of the apache server
-- the `test` folder contains test code
-- the `vendor` folder contains composer libraries
-- the `views` folder contains view files
+- `app` contains your application code
+- `database` contains table definitions
+- `config` contains general configuration files, database configuration and route definitions. In general you can place here any file that you want to automatically load at the start.
+- `public` should be the server document root. It contains the `index.php` file which performs HTTP routing. You may place here static assets as well.
+- `resources` is a multi-purpose directory that contains dynamic assets or files automatically generated (for example `.css` and `.js` files of *Vue*'s components). The `tmp` folder contains temporary files.
+- `vendor` is the directory created by *Composer* that contains required packages (i.e. the SnooPHP framework code).
+- `views` contains HTML/PHP pages and/or *Vue* components
 
-The `config` folder contains by default the database configuration file `database.php` and the environment configuration file `env.php`
+### Setting up the database connection
 
-### Setting up the database
+SnooPHP doesn't handle database creation, so you will need to either already have a database created or create a new one:
 
-By default, the master connection is disabled. To enable it, uncomment and set the right connection properties:
+> Note: *MySQL* is officialy supported. Other SQL DBMS may not work with specific features, like migration.
 
+```mysql
+create database <db-name>;
+create user <db-user>@<domain> identified by <db-password>;
+grant all on <db-name>.* to <db-user>@<domain>;
 ```
-$dbConfig = [
-	"master"	=> [
-		"host"		=> "<database_ip>",
-		"schema"	=> "<schema_name>",
-		"username"	=> "<username>",
-		"password"	=> "<password>"
+
+> If the database runs on the same machine of the server you can use `localhost` as `<domain>`
+
+SnooPHP allows to define multiple connections. By default, the `master` connection is commented out. Remove the multi-line comment and fill in the `master` connection with your credentials:
+
+```php
+"master"	=> [
+	"protocol"	=> "mysql",
+	"host"		=> "<db-host>",
+	"schema"	=> "<db-name>",
+	"username"	=> "<db-user>",
+	"password"	=> "<db-password>",
+	"params"	=> [
+		PDO::ATTR_ERRMODE	=> PDO::ERRMODE_EXCEPTION
 	]
-];
 ```
+
+In `"params"` You can specify [PDO options](http://php.net/manual/en/pdo.setattribute.php) for the connection. It is recommended to run PDO with `PDO::ERRMODE_EXCEPTION` enabled.
+
+You can also specify other connections. For example you may have different databases on separate machine to balance the traffic load:
+
+```php
+"remote_1"	=> [
+	...
+],
+"remote_2"	=> [
+	...
+]
+```
+
+The only fully-supported DBMS is *MySQL*. Other SQL DBMS may prevent you from using specific features, such as migrations, even though basic query should work anyway.
+
+> The database interface of SnooPHP is built around the *PDO* library and focuses on SQL databases, thus potentially any SQL DBMS [supported by *PDO*](http://php.net/manual/en/pdo.drivers.php) may work with basic queries.
+
+---
 
 [HTTP routing >](https://github.com/snoophp/framework/wiki/HTTP-routing)
