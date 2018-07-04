@@ -1,55 +1,68 @@
-[Index](https://github.com/snoophp/framework/wiki) >
-[HTTP routing](https://github.com/snoophp/framework/wiki/HTTP-routing) >
-Route parameters
+[Index](https://github.com/snoophp/framework/wiki) > [HTTP routing](https://github.com/snoophp/framework/wiki) > Basic routing
 
-## Using route parameters
+---
 
-**Route parameters** allow you to tag parts of the route as parameters:
+**Route parameters** allows us to inject parameters inside request URLs.
 
+For example, a request to retrieve user information from a social network API may look like this:
+
+```HTTP
+GET https://social.com/v1/user/snoopy
 ```
-$router->get("user/{username}", function($request, $args) { /* ... */ });
-```
 
-Parameters are enclosed in brackets and are available in the `$args` array, which is passed to the router action after the request parameter:
+Where `snoopy` is the name of the user.
+
+This way of addressing resources is compliant with the concept of URI (Uniform Resource Identifier) and it is usually more readable then using query parameters.
+
+## Simple route parameters
+
+Route parameters are defined per-route using a set of curly braces to enclose the URL component(s) we want to qualify as parameter:
 
 ```php
-..., function($request, $args) { return Response::json(["email" => User::find($args["username"])->email]); }
+$router->get("/user/{username}", function(){});
 ```
 
-It is possible to define multiple parameters:
+> The name of the parameter (`username` in this case) can only contain alphanumeric characters `A-Za-z0-9` plus the underscore character `_`
+
+A single parameter contributes to route matching as a sequence of at least one character different from `/` and space characters. In regex notation: `[^\s\/]+`.
+
+Parameters are passed as second parameter inside the route action, as an associative array:
 
 ```php
-$router->get("user/{user_id}/post/{post_id}", function($request, $args) { /* Availables as $args["user_id"] and $args["post_id"] */ });
+$router->get("/user/{username}", function(Request $request, array $args){
+
+	echo "username: {$args["username"]}";
+});
 ```
 
-> Note that integers and decimal values are automatically cast to `int` and `float`
+## Complex route parameters
 
-If more than one parameter with the same name are defined, only the value of the last one is saved:
+Route parameters cannot be fine-tuned with regular expressions (e.g. restricting the parameter to alphaumeric characters, limiting the size, etc.).
+
+However we can be more flexible about the number of components a single parameter should span over using a **quantifier**.
+
+The notation is very regex-like:
+
+| type | symbol | description | example |
+| - | - | - | - |
+| number | `{n}` | exactly the number of components specified | `{name}{2}` |
+| range | `{n-m}` | a number of components in the range specified | `{name}{1-2}` |
+| any | `*` | any number of components (zero included) | `{file}*` |
+| at least one | `+` | one or more components | `{file}+` |
+| at most one | `?` | an optional component | `{age}?` |
+
+Parameters with quantifiers can yield two types of data: an array of strings or a single string, with the latter being the default.
+
+To change the representation, append a set of square brackets after the parameter name:
 
 ```php
-"/{param}/{param}/{param}" -> "/only/the/last" -> $args["param"] is "last"
+$router->get("/user/{name[]}{2}", function(Request $request, array $args) {
+
+	$firstName	= $args["name"][0];
+	$lastName	= $args["name"][1];
+});
 ```
 
-## Complex parameters (since v0.2.3)
+---
 
-Parameters can be terminated by a **quantifier** (regex-like). Available quantifiers are:
-
-- `{[0-9]}` exactly the number of times specified
-- `{[0-9]-[0-9]}` a number of times between the specified range
-- `*` any number of times
-- `+` at least once
-- `?` at most once
-
-For example this route `"/file/{filename}*"` can be matched by any of the following requests:
-
-- `/file/user.js` with `$args["filename"] = "user.js"`
-- `/file/avatar/png/0.png` with `$args["filename"] = "avatar/png/0.png"`
-- `/file/` with `$args["filename"] = ""`
-
-When using quantifiers it may be necessary to split the components of the parameters (e.g. `["avatar", "png", "0.png"]`). This can be easily done with an `explode("/", $args[<param>])` or appending `[]` after the parameter name:
-
-```php
-$router->get("/file/{filename[])*");
-```
-
-[Model & Database >](https://github.com/snoophp/framework/wiki/Model-&-Database)
+[Database >](https://github.com/snoophp/framework/wiki/Database)
