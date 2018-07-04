@@ -1,386 +1,421 @@
-[Index](https://github.com/snoophp/framework/wiki) >
-[Model & Database](https://github.com/snoophp/framework/wiki/Model-&-Database) >
-The Model class
+[Index](https://github.com/snoophp/framework/wiki) > [Database](https://github.com/snoophp/framework/wiki/Database) > The Model Class
 
-Most of the times you won't need to use the `Db` class. You will use instead the `Model` class, which provides a very intuitive and elegant interface to work with the database, very similar to [Laravel's Eloquent](https://laravel.com/docs/5.0/eloquent).
+---
 
-## Extending the Model
+The `SnooPHP\Model\Model` class provides an elegant interface to interact with the database models (i.e. database entities and inter-entities relationships).
 
-To use the Model class we must **extend** it with our database entities. I'll explain how to use its methods using an extremly simplified "social network application" as example. Our model will consist of:
+> It is intentionally largely inspired by [Laravel's Eloquent ORM](https://laravel.com/docs/5.6/eloquent).
 
-- a `User` class
-- a `Post` class
-- a `Like` class
+## Models and tables
 
-> Note: with the word _Model_ we may refer to single classes/entities as well as to the entire model of the application (much like the model in the MVC pattern)
+An **entity** is something that may exist independently (a user, a group). Entities are interconnected by **relationships** (for example a person may belong to one or many groups). In a relational database both are implemented as tables.
 
-Each Model has a unique association with a table in the database. The convention is:
+The `Model` class in SnooPHP exposes a set of methods to interact with a designated table of the database.
 
-```php
-$table = strtolower(<class_name>)."s";
-// User -> users
-// Post -> posts
-```
-
-So for example the `User` model is associated to the table `users`, `Post` to `posts` and `Like` to `likes`.
-
-The `Model` class also expects each entity to have an incrementing primary key, which *by default* is named `id`. Using the `Model` class without it precludes the use of some methods like `Model::save()`.
-
-> If you are designing a database from scratch it is recommended that you stick with the naming conventions
-
-For the sake of this tutorial we'll assume to have this tables in the database:
-
-- `users(id, username, email, password)` the list of users
-- `posts(number, user_id, content, created_at)` the list of posts
-- `interactions(id, user_id, post_id)` interaction between a user and a post (like)
-
-The code below defines a `Model::User` class that extends `SnooPHP\Model\Model` class:
+To create a new model, create a new PHP class that extends the `Model` class like this:
 
 ```php
 <?php
 
-namespace Model;
+namespace App\Model;
 
 use SnooPHP\Model\Model;
 
 class User extends Model
-{}
+{
+	// User class
+}
 ```
 
-This is sufficient to start working with `users` table.
+In general, we create as many models as tables in the database: each model has a 1:1 connection with a database table.
 
-The `Post` entity requires to override the default id column name:
+This connection is determined by the name of the associated table. By default, the connection is named after the name of the model class:
+
+| Model class | table name |
+| - | - |
+| `User` | `users` |
+| `Group` | `groups` |
+| `Membership` | `memberships` |
+
+However you may want to change the name of the connection. To do so, you must override the `Model::tableName()` static method:
 
 ```php
-<?php
+class User extends Model
+{
+	/**
+	 * Set 'persons' as associated table
+	 */
+	public static function tableName()
+	{
+		return "persons";
+	}
+}
+```
 
-namespace Model;
+You may even pass the model fully-qualified class name to the `Table` constructor instead of the table name, so that if you change the model connection the migration will automatically apply this change and create the new table for you:
 
+```php
+// Table will execute 'App\Model\User::tableName()' to retrieve the table name
+$users = new Table("App\Model\User");
+$users->id();
+```
+
+Each model class is bound to a specific database connection (`"master"` by default). You can change the default database connection by setting the static property `$dbName` or with `Model::setDbName(string $dbName = "master")`:
+
+```php
+User::setDbName("local");
+```
+
+### The id column
+
+The `Model` class makes a strong assumption about the associated table: there exists a **single, primary key, auto-increment, integer column named `id`**. As you will see, it is convenient to define your entity models with such a column.
+
+However the `Model` class can be used even without an id column, which is usually the case of relationships models:
+
+```php
+// No id column but a composite primary key
+$memberships = new Table("App\Model\Membership");
+$memberships->uint("user_id")->primaryComposite();
+$memberships->uint("group_id")->primaryComposite(true);
+```
+
+The `Table::id(string $name = "id", int $size = 16)` method creates an id column named `id` for you. If you want to use a different name for the id column you can provide it as the first parameter. In that case you should also change the static property `Model::$idColumn` of the model class to reflect this change:
+
+```php
+class User extends Model
+{
+	// Name of the id column
+	protected static $idColumn = "num";
+}
+```
+
+## Select methods
+
+The `Model` class exposes a set of static and non-static methods to retrieve entities from the database.
+
+Results are returned as instances of the model class on which the static method was called (i.e. `User::find(1)` returns an instance of `User`). This means that we can define non-static methods on models and call them on retrieved objects:
+
+```php
+$u	= User::find(2);
+$g	= $u->groups();	// Get a list of groups this user belongs to
+return Response::json($g);
+```
+
+Table values can be accessed as class properties:
+
+```php
+$user = User::find(3);
+echo "user #{$user->id} is {$user->username} with email {$user->email}";
+```
+
+Some select methods like `Model::find()` returns a single instance. Other methods, such as `Model::select()` returns a `SnooPHP\Model\Collection` object, which holds an array of instances that can be retrieved with `Collection::array()`:
+
+```php
+$users = User::select("where id > 50")->array();
+var_dump($users); 
+```
+
+### `Model::find(mixed $id, string|null $idColumn = null)`
+
+A static method that returns a single result from this query:
+
+```sql
+select $tableName.* from $tableName where $idColumn = $id
+```
+
+if `$idColumn == null` the default id column is used.
+
+```php
+$user = User::find("snoopy", "username");	// find user with username = snoopy
+$user = User::find(1);	// find user with id = 1
+```
+
+### `Model::select(string $queryString = "", array  $queryParams = [])`
+
+This static method allows us to perform a more general query. It returns a `Collection` object or `false` if query execution fails. As with `Db::query()`, you can safely bind parameters using both binding styles. The query executed is:
+
+```sql
+select $tableName.* from $tableName $queryString
+```
+
+This allows for more flexibility:
+
+```php
+$groups	= Group::select();	// All groups
+$groups	= Group::select("where created_at >= now() - interval 1 day");	// Recently created groups
+$groups = Group::select(", memberships where memberships.group_id = groups.id and memberships.user_id = ?", [2]);	// Groups user with id = 2 belongs to
+```
+
+### `Model::has(string $forClass, string|null $forColumn = null)`
+
+One-to-one relationship. `$forClass` is the name of the "foreign model" class. `$forColumn` is the name of the foreign table column on which we join (by default `"$className_id"`):
+
+```sql
+select F.* from $tableName as R, $forTableName as F where R.$idColumn = F.$forColumn and R.$idColumn = :id
+```
+
+Returns a single instance of the foreign model class:
+
+```php
+$settings = User::find(1)->has("App\Model\Settings");
+```
+
+### `Model::hasMany(string $forClass, string|null $forColumn = null, string $condition = "", array  $conditionParams = [])`
+
+One-to-many relationship. `$condition` and `$conditionParams` allow to define an additional condition:
+
+```sql
+select F.* from $tableName as R, $forTableName as F where R.$idColumn = F.$forColumn and R.$idColumn = :id $condition
+```
+
+Returns a `Collection` object with instances of the foreign model class:
+
+```php
+$posts = User::find(1)->hasMany("App\Model\Post", null, "where F.created_at > now() - interval 1 day");
+```
+
+### `Model::belongsTo(string $refClass, string|null $forColumn = null)`
+
+One-to-one and One-to-many inverse relationship:
+
+```sql
+select R.* from $refTableName as R, $tableName as F where R.$idColumn = F.$forColumn and F.$forColumn = :id
+```
+
+Returns a single instance of the referenced model class:
+
+```php
+$user = Post::find(1)->belongsTo("App\Model\User");
+```
+
+## Insert and udpate methods
+
+The `Model` class provide a single function to insert and update table rows, the `Model::save(bool $create = false)` method. It works like a "create or update" statement: it tries to insert the row; if a duplicate primary key is found it tries to update it. If `$create === true` it never tries to update the row, but rather throws a `PDOException`.
+
+The data to insert is retrieved from the model properties matching the column names:
+
+```php
+// Insert a new user
+$user = new User();
+$user->username	= "linus";
+$user->password	= "qwerty";
+$user->email	= "linus@peanuts.com";
+var_dump($user->save());
+```
+
+The returned value is the model itself or false if an error occured.
+
+The returned model is fetched from the database after the insert/update, thus it contains any value automatically generated by the database (`id` column, timestamps, default values for columns whose value was not specified, etc.).
+
+The `Model` class also has a constructor that allows you to quickly specify model data using an associative array:
+
+```php
+$user = new User([
+	"username"	=> "charlie",
+	"email"		=> "charlie.brown@peanuts.com",
+	"password"	=> "qwerty"
+});
+$user = $user->save();
+echo "id of {$user->username} is {$user->id}";
+```
+
+## Delete methods
+
+`Model::delete()` is used to delete a single model. If `$idColumn` is set then it is used in the `where` clause, otherwise all available column values are used:
+
+```php
+User::find("bruce wayne", "username")->delete();
+```
+
+To delete multiple models we can use `Model::deleteWhere(string $condition = "", array $conditionParams = [])` static method, which allows us to specify a `where` condition:
+
+```php
+Token::deleteWhere("expires_at < now()"); // Delete expired tokens
+```
+
+Finally, `Model::purge()` static method execute a `truncate` statement:
+
+```sql
+truncate $tableName;
+```
+
+> Note: MySQL doesn't allow to truncate a table referenced by other tables
+
+If you simply want to reset the auto increment value, you can also use `Model::resetAutoIncrement()` static method.
+
+## Model options
+
+The `Model` class has a few options that you can set by changing the corresponding static property:
+
+- the name of the id column `Model::$idColumn`. If you're table doesn't have an id column you don't have to worry about this;
+- the database connection to use can be set with the static method `Model::setDbName(string $dbName = "master")` or by changing the static property `Model::$dbName`;
+- you can tell it to automatically cast values in/out of the database in the associative array `Model::$casts`:
+  ```php
+  protected static $casts = [
+	  "user_id"		=> "int",
+	  "group_id"	=> "int",
+	  "is_admin"	=> "bool"
+  ]
+  ```
+- the `Model::$sutos` array contains a set of columns that are automatically updated by the database and should not be sent in update queries (for example timestamp columns with the `on update` property);
+- values can be automatically converted to/from json format. Add the name of the json column in the `Model::$jsons` array
+
+## Collections
+
+Methods that return many results return them inside a `Collection` object.
+
+The `Collection` class is a container for an array of models (ideally spawned from the same model class) that exposes a set of methods to operate with the models.
+
+The most basic ones are:
+
+- `Collection::array()` returns the array of models;
+- `Collection::size()` and `Collection::num()` return the number of models contained;
+- `Collection::empty()` returns `true` if the number of models is zero;
+- `Collection::first()`, `Collection::last()` and `Collection::get(int $i = 0)` respectively return the first, the last and the `$i`-th model.
+
+To find a particular model inside the collection we can use `Collection::find(Model|Callable $criteria)` where `$criteria` can either be a model (in which case the corresponding index is returned) or a callable (in which case the returned value is the model found). If no match is found `null` is returned:
+
+```php
+// Find first user that has no group
+$match = $users->find(function($u) {
+
+	return empty($u->groups());	
+});
+```
+
+`find()` returns at most one result. `Collection::each(Callable $iterator)` is a more flexible method that simply iterator `$iterator` function over all models. Models are passed by reference, thus you can use `each()` to alter the models in the collection:
+
+```php
+$users->each(function($u) {
+
+	// Remove the password before sending users
+	unset($u->password);
+});
+return Response::json($users);
+```
+
+The returned value is the collection itself.
+
+Finally you can use `Collection::append(Collection $collection)` that appends the models of `$collection` to the current collection and returns it.
+
+> Note that you are allowed to have a mix of different models inside a collection
+
+## A use case example
+
+A simplistic social network setup:
+
+```php
+use SnooPHP\Model\Db;
 use SnooPHP\Model\Model;
+use SnooPHP\Model\Table;
+
+$users = new Table("User");
+$users->id();
+$users->string("username")->notNullable()->unique();
+$users->string("email")->notNullable()->unique();
+$users->string("password")->notNullable();
+$users->timestamp("created_at");
+
+$posts = new Table("Post");
+$posts->id("id", 32);
+$posts->uint("user_id")->references("users", "id", "cascade");
+$posts->text("text")->notNullable();
+$posts->timestamp("created_at");
+
+$reactions = new Table("Reaction");
+$reactions->uint("post_id")->references("posts", "id", "cascade")->primaryComposite();
+$reactions->uint("user_id")->references("users", "id", "cascade")->primaryComposite(true);
+$reactions->string("type")->notNullable()->default("'like'"); // Enum not still implemented
+$reactions->timestamp("created_at");
+
+// Run migration
+$migration = new Migration("master", [
+	$users, 
+	$posts,
+	$reactions
+]);
+$migration->run();
+
+class User extends Model
+{
+	/**
+	 * Get user posts
+	 * 
+	 * @return Collection
+	 */
+	public function posts()
+	{
+		return $this->hasMany("Post");
+	}
+	
+	/**
+	 * Return posts the user reacted to
+	 * 
+	 * @return Collection
+	 */
+	public function reactedPosts()
+	{
+		$pt	= Post::tableName();
+		$rt	= Reaction::tableName();
+		return Post::select(", $rt where $rt.post_id = $pt.id and $rt.user_id = ?", [$this->id]);
+	}
+	
+	/**
+	 * Find with username or email
+	 * 
+	 * @param string $login username or email
+	 * 
+	 * @return User
+	 */
+	public static function findByLogin($login)
+	{
+		return static::select("where username = :login or email = :login", ["login" => $login])->first();
+	}
+}
 
 class Post extends Model
 {
-	/** Name of id column */
-	protected static $idColumn = "number";
+	/**
+	 * Return user that created this post
+	 * 
+	 * @return User
+	 */
+	public function user()
+	{
+		return $this->belongsTo("User");
+	}
+
+	/**
+	 * Return user that reacted to this post
+	 * 
+	 * @return Collection
+	 */
+	public function supporters()
+	{
+		$ut	= User::tableName();
+		$rt = Reaction::tableName();
+		return User::select(", $rt where $rt.user_id = $ut.id and $rt.post_id = ?", [$this->id]);
+	}
 }
-```
 
-The `Like` entity instead requires to override the `Model::tableName()` method:
-
-```php
-<?php
-
-namespace Model;
-
-use SnooPHP\Model\Model;
-
-class Like extends Model
+class Reaction extends Model
 {
-	/** Return the associated table name */
-	public static function tableName() { return "interactions"; }
+	// Relationship model
 }
-```
 
-## Selecting and finding entities
-
-Let's create a route to retrieve informations about a specific user:
-
-```php
-<?php
-// config/web.php
-
-...
-
-$router->get("/user/{id}", function($request, $args) {
-
-	// Retrieve user
-});
-```
-
-to retrieve a specific instance we can use `Model::find()` method.
-
-```php
-// Retrieve user
-$user = User::find($args["id"]);
-```
-
-By default the query is on the id column (the one defined in the Model, not the one named `id`). You can specify a different column with a second parameter. For example it may be simpler to retrieve the user by username:
-
-```php
-$router->get("/user/{username}", function($request, $args) {
-
-	// Retrieve user
-	$user = User::find($args["username"], "username");
-});
-```
-
-We can create a similar route for posts:
-
-```php
-// Get post by id
-$router->get("/post/{id}", function($request, $args) {
-
-	// Retrieve post
-	$post = Post::find($args["id"]);
-	return Response::json($post);
-});
-```
-
-> Note that `find` returns one result or `null` if no matching instance is found (`false` if execution failed). If you use `find` on a non-unique column only the first result will be returned. This may be the wanted behaviour.
-
-However we are not limited to the `find` method. We can use `Model::select()` to create more complex queries. For example let's create a route to retrieve the recent posts of a user:
-
-```php
-$router->get("user/{id}/recent-posts", function($request, $args) {
-
-	$posts = Post::select("where P.user_id = :userId and created_at > now() - interval 7 day", ["userId" => $args["id"]]);
-	return Response::json($posts);
-});
-```
-
-`select()` returns a **Collection** of models (empty if none found) or `false` if execution failed. Like `Db::query()` method it is possible to specify an array of parameters that will be bound to the query statement upon execution.
-
-> We'll see the `Collection` class later
-
-## Exploiting model relationships
-
-In our model there are three relationships:
-
-- each post has an owner (the user that created it)
-- each interaction references a post
-- each interaction is made by a user
-
-Instead of using `Model::select()` we can use specific methods like `Model::has()`, `Model::hasMany()` and `Model::belongsTo()` (this methods have the same names of Laravel's Eloquent methods on purpose)
-
-### One to one
-
-`Model::has()` performs a join between the current model and the specified one and returns one result:
-
-```php
-$user = User::find(1);
-$firstPost = $user->has("Model\Post");
-```
-
-By default the join is `<t1>.id = <t2>.<t1_class_name_lowercase>_id`. So for example `users.id = posts.user_id`
-
-> As with `find()` we can specify a different reference column to use instead of `<t1_class_name_lowercase>_id`
-
-### One to one inverse
-
-To retrieve the owner of the post we can use `Model::belongsTo()`
-
-```php
-$user = Post::find(1)->belongsTo("Model\User");
-```
-
-The same rules of one to one apply.
-
-> Note: `belongsTo()` is also used for one-to-many inverse relationship
-
-### One to many
-
-`Model::hasMany()` works like `has()` but returns a Collection. The following code extracts all the posts of user with `id = 1`:
-
-```php
-$posts = User::find(1)->hasMany("Model\Post");
-```
-
-The same rules of one to one apply.
-
-> `hasMany()` allows you to refine the query by appending additional conditions (in form of SQL queries) as third parameter
-
-## Adding functionalities to the model
-
-Model classes can be "decorated" with custom methods. For example we can create methods to easily handle the relationships:
-
-```php
-$user->posts(); // Return all posts of this user
-$post->owner(); // Return the owner of the post
-$post->likes(); // Return all likes of this post
-$post->liked($user); // Return true if user has liked this post
-// And so on
-```
-
-This is as simple as defining the method in the Model class.
-
-### Accessing model properties
-
-Right now we've seen how to query the database, however we've never actually used the models we retrieved. All methods we've seen until now return a `Model` instance(s) (of the appropriate class of course) populated with the values from the database.
-
-Properties can be accessed using the arrow operator:
-
-```php
-echo User::find(1)->username;
-$post_creation_time = Post::find(1)->created_at;
-```
-
-We can of course call our custom methods:
-
-```php
-User::find(1)->posts();
-```
-
-Properties can be modified, but changes are **not** reflected in the database (unless explictly saved as we'll se next).
-
-### Creating methods for our models
-
-Let's create the `Post::liked()` method:
-
-```php
-use SnooPHP\Model\Model;
-use Model\User;
-use Model\Like;
-
-...
-
-	/** Name of id column */
-	protected static $idColumn = "number";
-
-	/** Return true if user liked this post */
-	public function liked(User $user)
+if ($argc > 1)
+{
+	$user = find($argv[1], "username");
+	if ($user)
 	{
-		return !Like::select("where post_id = :postId and user_id = :userId", [
-			"postId" => $this->id, // This post id
-			"userId" => $user->id
-		])->empty(); // Return true if a Collection is empty
+		$user->posts		= $user->posts();
+		$user->reactedPosts	= $user->reactedPosts();
+		echo to_json($user);
 	}
-}
-```
-
-Now we can simply call this method to know if a user liked the post.
-
-## Saving in database
-
-Saving in database means either inserting a new instance or updating an existing one. Both are achieved with the `Model::save()` method.
-
-### Creating a new instance
-
-To insert a new tuple in the database, create a new instance of the desired class, assign the properties and call `save()`:
-
-```php
-$user = new User();
-$user->username = "charlie";
-$user->email = "charlie.brown@snoophp.com";
-$user->password = "qwerty";
-$user->save();
-```
-
-It is also possible to pass an associative array to the constructor of the model with the inital properties. To demonstrate it let's create a route to register new users:
-
-```php
-$router->post("/register", function($request) {
-
-	$user = new User([
-		"username"	=> $request->input("username"),
-		"email"		=> $request->input("email"),
-		"password"	=> $request->input("password")
-	]);
-	if ($user = $user->save())
-	{
-		// User created
-		return Response::json($user);
-	}
-	// User creation failed :(
-	Response::abort(500);
-});
-```
-
-If insertion failed for any reason, `save()` returns `false`, otherwise the model (with the incremented id) is returned.
-
-### Updating an existing instance
-
-To update an instance, simply change its properties and call `save()` again.
-
-For example, the following routes allows a user to edit a post he already created:
-
-```php
-$router->put("/post/{id}", function($request, $args) {
-
-	$user = User::find(1); // Authenticated user
-	$post = Post::find($args["id"]);
-	if (!$post) Response::abort(404); // post not found
-	if ($post->user_id !== $user->id) Response::abort(403); // User unauthorized
 	
-	$post->content = $request->input("content");
-	if ($post = $post->save())
-	{
-		// Post udpated
-		return Response::json($post);
-	}
-	Response::abort(500);
-});
+}
 ```
 
-> What allows `save()` to differentiate insertion and update is the presence of the id column: created instances don't have the id column
+---
 
-## Deleting
-
-To delete a specific instance, call `Model::delete()` on the instance:
-
-```php
-User::find(1)->delete(); // Goodbay user 1
-```
-
-It is also possible to run a delete on the entire table with a `WHERE` condition using `Model::deleteWhere()`:
-
-```php
-User::deleteWhere("id > 1");
-```
-
-And finally `Model::purge()` will truncate the table:
-
-```php
-User::purge();
-```
-
-## Value casting
-
-By default values retrieved from database are stored as strings, with the exception of the id column which is stored as an integer. To automatically cast values you can change the ` $casts` property of each model:
-
-```php
-protected $casts = [
-	"id"		=> "int",
-	"post_id"	=> "int",
-	"user_id"	=> "int"
-];
-```
-
-here's a [list of allowed types](http://php.net/manual/en/function.settype.php).
-
-### Json
-
-To automatically decode/encode a json column you can add the column name to the `$jsons` array:
-
-```php
-protected $jsons = ["some_json_column"];
-```
-
-## Working with Collections
-
-Some methods like `Model::select()` and `Model::hasMany()` return a **Collection of Models**.
-
-`Collection` is a class that offers a few methods to work with arrays of models:
-
-- `Collection::__construct($models)` creates a new Collection with the specified array of Models
-- `Collection::array()` returns the array of Models
-- `Collection::size()` and `Collection::num()` return the size of the Collection (they are identical)
-- `Collection::empty()` returns `true` if the Collection is empty, `false` otherwise
-- `Collection::get($i)` returns i-th Model (if `0 <= i < size`, `null` otherwise)
-- `Collection::first()` and `Collection::last` return first and last Model respectively
-- `Collection::find($criteria)` returns the first Model that matches the criteria, which can either be a Model (each property must match) or a callable that should return true when the Model matches the criteria
-
-The following methods can be used to alter the Models or the Collection itself:
-
-- `Collection::each($iterator)` accepts a callable `$iterator` and calls it on each Model of the Collection. Models are passed by reference so that they can be modified. In the callable return `true` to skip iteration and `false` to break loop
-- `Collection::append($collection)` appends `$collection` at the end of current Collection
-
-Here's an example of `each()` applied to a Collection of `User`:
-
-```php
-$users = User::select();
-// Hide password
-$users->each(function(&$user) { unset($user->password); });
-return Response::json($users); // Respons::json() automatically calls ->array()
-```
-
-[Creating a Graph API >](https://github.com/snoophp/framework/wiki/Creating-a-Graph-API)
+[The Node class >](https://github.com/snoophp/framework/wiki/The-Node-class)
