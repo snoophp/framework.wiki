@@ -10,7 +10,7 @@ The following documentation refers solely (unless explicitly noted) to MySQL dat
 
 ---
 
-- [Migration >](https://github.com/snoophp/framework/wiki/HTTP-routing)
-- [The Db class >](https://github.com/snoophp/framework/wiki/HTTP-routing)
-- [The Model class >](https://github.com/snoophp/framework/wiki/HTTP-routing)
-- [The Node class >](https://github.com/snoophp/framework/wiki/HTTP-routing)
+- [Migration >](https://github.com/snoophp/framework/wiki/Migration)
+- [The Db class >](https://github.com/snoophp/framework/wiki/The-Db-class)
+- [The Model class >](https://github.com/snoophp/framework/wiki/The-Model-class)
+- [The Node class >](https://github.com/snoophp/framework/wiki/The-Node-class)
