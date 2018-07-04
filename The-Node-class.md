@@ -1,97 +1,129 @@
-[Index](https://github.com/snoophp/framework/wiki) >
-[Model & Database](https://github.com/snoophp/framework/wiki/Model-&-Database) >
-The Node class
 
-A **Node** is a special type of Model that exploits the relationship between Models.
+[Index](https://github.com/snoophp/framework/wiki) > [Database](https://github.com/snoophp/framework/wiki/Database) > The Node Class
 
-The idea is that Nodes have atomic properties (numbers, strings, booleans, ...) and connections with other nodes. This connections are called **Edges**, and usually are found in the form of foreign keys (id of the arriving node).
+---
 
-Nodes and connections compose the **Graph**.
+The `SnooPHP\Model\Node` class is an extension of the `Model` class.
 
-> Note: this concept was inspired by [Facebook Graph API](https://developers.facebook.com/docs/graph-api/)
+## Nodes and edges
 
-## Expanding a Node
+In a relational database we may identify entities and relationships.
 
-The operation we can perform on a Node his **expanding it**. Expanding a Node means following its edges - its connections - and aggregate the Nodes at the end of this connection to it.
-For example, on the Node `User` we can follow the edge `friends` and aggregate a list of friends to the original `User` Node:
+A `Node` object represents an entity of the database (e.g. a user, a post, a group). Its edges represent the connections with other nodes.
 
-```json
-"result": {
-"username": "snoopy",
-"email": "snoopy@snoophp.com",
-"..."
-"friends": [{
-    "username": "charlie_b",
-    "..."
-```
+The `Node` class provides a way to navigate down these edges, building an intricate graph of nodes.
 
-However we are not limited to only one level. For instance we can further expand the friends edge - each single friend - and expand the `achievements` edge to get a list of achievements that will be aggregated to each friend node.
+### Define a node edges
 
-This is achieved by overriding the `Node::expand()` function, and defining the edges to be expanded.
+First we need to define the out connections for a specific node class. This is done by defining a set of methods starting with the `e_` prefix:
 
 ```php
-// Aggregate a list of friends
-// then aggragate a list of achievements to each friend
-$user->expand([
-    "friends" => [
-        "achievements" => []
-    ]
-]);
-```
+use SnooPHP\Model\Node;
 
-So the Node class is actually just an interface with an ace in the hole ...
-
-## Using the parser
-
-The concept of a Graph API is really amazing. The idea is that after requesting a specific node, you can expand the edges and retrieve other informations from the Graph.
-
-The Node class has a static method `Node::parseEdgesString()` that can parse a string into an array that can be fed to the `expand()` method. The string must follow this syntax:
-
-```
-<string>     -> <edge_group>(|<edge_group>)*
-<edge_group> -> <edge>['('<edge_group>')']
-
-// Examples
-friends(achievements)|achievements // Expand achievements and list of friends with relative achievements
-friends(friends|achievements) // Expand list of friends, then expand list of friends and achievements for each 1st-level friend
-```
-
-In the example below, the `User` Node defines two edges, `friends` and `relationship`:
-
-```php
-public function expand($edges)
+class User extends Node
 {
-	$edges = is_array($edges) ? $edges : static::parseEdgesString($edges); // Parse if not array
-	if ($edges === false) return $this; // False if parsing failed
-
-	// Relationship
-	if (isset($edges["relationship"])) $this->relationship = Relationship::between(Auth::user(), $this);
-
-	// Friends
-	if (isset($edges["friends"]))
+	/**
+	 * User groups
+	 * 
+	 * @return Collection
+	 */	
+	public function e_groups()
 	{
-		$friends = $this->friends();
-		$friends->each(function(&$user) use($edges) {
-
-			$user->expand($edges["friends"]); // Expand subedges; note that $edges["friends"] could be empty
-		});
-		$this->friends = $friends->array();
+		return $this->hasMany("Group");
 	}
-
-	return $this;
 }
 ```
 
-Now I can create a user endpoint that accepts an `edges` parameter like this:
+The default prefix can be changed: it is a static property of the node class:
 
-```http
-GET /user/<id>?edges=friends(relationship)|relationship
+```php
+class User extends Node
+{
+	protected static $edgePrefix = "edge_";
+	public function edge_groups() {}
+}
 ```
 
-The `edges` parameter is passed to the `expand()` method and the returned json will have all the informations requested
+> For security reasons it is recommended not to set an empty string as the prefix
 
-## To be done
+In the current implementation, edge methods take no parameter and can return any type of data. If a `Node` or a `Collection` object is returned, its edges are evaluated as well.
 
-In the future the `expand()` will probably be deprecated in favor of a different approach.
+### Controlling graph expansion
+
+When we follow an edge we say that we **expand the node over the edge**, because we are actually incorporating the information from the edge inside the node.
+
+We do this using `Node::expand(array|string $edges = [])` method. This method takes as parameter a string or an array that controls which edges to expand:
+
+```php
+// As array
+$edges = [
+	"groups"	=> [
+		"events"	=> [],
+		"photos"	=> [],
+		"members"	=> [],
+	],
+	"friends"	=> []
+];
+
+// Equivalent string
+$edges = "groups(events,photos,members),friends";
+
+// Edges to expand on first node: 'groups' and 'friends'
+// Edges to expand on 'groups' nodes: 'events', 'photos' and 'members'
+```
+
+The data retrieved from each edge is appended as a property to the expanded node:
+
+```php
+$user->expand("groups(events,photos,members),friends");
+echo to_json($user);
+```
+
+```json
+{
+	"username": "charles",
+	"email": "charles.x@marvel.com",
+	"groups": [
+		{
+			"id": 123,
+			"name": "x-men",
+			"events": [],
+			"photos": [],
+			"members": []
+		}
+	],
+	"friends": [
+		{
+			"username": "erik",
+			"email": "magneto@marvel.com"
+		},
+		{
+			"username": "logan",
+			"email": "logan@marvel.com"
+		}
+	]
+}
+```
+
+In the string syntax use `,` or `|` to delimit edges at the same depth and `()` to nest subedges:
+
+```php
+// Get users who reacted to posts created by users who reacted to this post
+$post->expand("supporters(posts(supporters))");
+```
+
+> If you care about performance, you should use arrays: string edges in the end are converted to arrays using a simple C translator that translates the string in json, and then converted in a PHP array with `json_decode()`. That's quite a trip!
+
+To retrieve data from, say, edge `friends`, it searches for the method `static::$edgePrefix."friends"`. If you define an empty string prefix, then it would be possible to execute any class method with `expand()`:
+
+```php
+$edges = $request->input("edges", []);
+$user->expand($edges);
+
+// A client could send a request like '?edges=delete' to call 'Model::delete()' on the user object!
+// With a non-empty prefix this would not happen because 'User::e_delete()' method does not exist
+```
+
+---
 
 [The Curl class >](https://github.com/snoophp/framework/wiki/The-Curl-class)
