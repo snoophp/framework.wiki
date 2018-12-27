@@ -66,6 +66,39 @@ Such methods are:
 
 > In a composite foreign key, only the `$table`, `$onDelete` and `$onUpdate` of the closing column are considered.
 
+### SQL-esque table declaration (v1.0.1+)
+
+Since `v1.0.1` it's possible to declare tables like this:
+
+```php
+$users = new Table("Model\User");
+$users->generate("
+	: id(32),
+	: timestamps,
+	username* U : string(127),
+	email* U : string(127),
+	password : string(72)
+");
+```
+
+The table engine parses the declaration line-by-line and generates the table data required for migration:
+
+- each column declaration must be on a single line in the form `name : type`.
+- if `name` is immediately followed by `*` than the field is required and is *not nullable*
+- a column references another column with the arrow operator `->`
+	```php
+	"user_email -> Model\User::email(cascade, no action) : string(127)"
+	```
+	foreign column, on delete and on update conditions are optional
+- `U` or `P` after `name` indicate that the column is either a unique or a primary key.
+- composite chains are created by appending a `+` to the key type and closed by appending `;`
+- the size of the type can be specified inside a pair of parenthesis after the type
+- a default value is defined by appending `= <default>` at the end of the line
+	```php
+	"is_public : bool = 0"
+	```
+- each line can be terminated by a comma, a semi-colon or nothing at all (the urge to put a comma or a semi-colon at the end was too strong)
+
 ## Migrating
 
 The migration logic for a single table is contained in the `Table` class. To run the migration supply the old table to the `Table::migrate(Table $old = null, string $dbName = "master")` method:
